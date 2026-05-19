@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Communications — MD3 Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+<style>
+  html, body, #root { height: 100%; margin: 0; }
+  body { font-family: 'Roboto Flex', 'Roboto', sans-serif; background: #FEF7FF; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@emotion/react@11/dist/emotion-react.umd.min.js" crossorigin></script>
+<script src="https://unpkg.com/@emotion/styled@11/dist/emotion-styled.umd.min.js" crossorigin></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.production.min.js" crossorigin></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="env,react">
+const {
+  AppBar, Toolbar, Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
+  Typography, Avatar, Button, IconButton, Card, CardContent, CardActionArea, Chip, TextField,
+  InputAdornment, Menu, MenuItem, Tabs, Tab, Divider, Breadcrumbs, Link, Table, TableHead,
+  TableBody, TableRow, TableCell, TableContainer, Paper, Pagination, Dialog, DialogTitle,
+  DialogContent, DialogContentText, DialogActions, Checkbox,
+  Stack, ToggleButtonGroup, ToggleButton, Accordion, AccordionSummary,
+  AccordionDetails, CssBaseline, ThemeProvider, createTheme
+} = MaterialUI;
+
+// ---------- Material Design 3 Theme ----------
+// Material Design 3 default baseline tokens (Material Theme Builder source-color = #6750A4)
+const md3Theme = createTheme({
+  palette: {
+    mode: 'light',
+    primary:   { main: '#6750A4', light: '#EADDFF', dark: '#4F378B', contrastText: '#FFFFFF' },
+    secondary: { main: '#625B71', light: '#E8DEF8', dark: '#4A4458', contrastText: '#FFFFFF' },
+    tertiary:  { main: '#7D5260', light: '#FFD8E4', dark: '#633B48' },
+    error:     { main: '#B3261E', light: '#F9DEDC', dark: '#8C1D18', contrastText: '#FFFFFF' },
+    success:   { main: '#386A20', light: '#B7F397', dark: '#1F4D00', contrastText: '#FFFFFF' },
+    warning:   { main: '#7D5700', light: '#FFDEA8', dark: '#5C3F00' },
+    background:{ default: '#FEF7FF', paper: '#FFFFFF' },
+    divider:   '#CAC4D0',
+    text: { primary: '#1D1B20', secondary: '#49454F' },
+  },
+  shape: { borderRadius: 12 },
+  typography: {
+    fontFamily: "'Roboto Flex','Roboto',sans-serif",
+    displayLarge:  { fontSize: '57px', fontWeight: 400, lineHeight: '64px' },
+    headlineLarge: { fontSize: '32px', fontWeight: 500, lineHeight: '40px' },
+    headlineMedium:{ fontSize: '28px', fontWeight: 500, lineHeight: '36px' },
+    headlineSmall: { fontSize: '24px', fontWeight: 500, lineHeight: '32px' },
+    titleLarge:    { fontSize: '22px', fontWeight: 500 },
+    titleMedium:   { fontSize: '16px', fontWeight: 500 },
+    bodyLarge:     { fontSize: '16px', fontWeight: 400 },
+    bodyMedium:    { fontSize: '14px', fontWeight: 400 },
+    labelLarge:    { fontSize: '14px', fontWeight: 500, textTransform: 'none' },
+    button:        { textTransform: 'none', fontWeight: 500 },
+    h4: { fontWeight: 500 },
+    h5: { fontWeight: 500 },
+    h6: { fontWeight: 500 },
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: { borderRadius: 20, paddingInline: 24, height: 40, textTransform: 'none', fontWeight: 500 },
+        containedPrimary: { boxShadow: 'none', '&:hover': { boxShadow: '0 1px 3px rgba(0,0,0,0.12)' } },
+      },
+    },
+    MuiCard: { styleOverrides: { root: { borderRadius: 16, boxShadow: 'none', border: '1px solid #CAC4D0' } } },
+    MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
+    MuiChip: { styleOverrides: { root: { borderRadius: 8, fontWeight: 500 } } },
+    MuiTextField: { defaultProps: { variant: 'outlined' } },
+    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 28 } } },
+    MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 500 } } },
+  },
+});
+
+// ---------- Icon helper ----------
+const Icon = ({ name, sx, className }) => (
+  <span className={`material-symbols-outlined ${className||''}`} style={{ fontSize: 22, ...sx }}>{name}</span>
+);
+
+// ---------- Mock data ----------
+const ALL_CAMPAIGNS = [
+  { id: 1, name: '4 of July',          tag: 'Custom Campaign',     status: 'Active', messages: 4, created: 'Jul 17, 2025' },
+  { id: 2, name: 'Open Enrollment',    tag: 'Open Enrollment',     status: 'Active', messages: 4, created: 'Jul 17, 2025', tagIcon: 'campaign' },
+  { id: 3, name: 'Vision Insurance',   tag: 'Benefit Spotlight',   status: 'Active', messages: 4, created: 'Jul 17, 2025', tagIcon: 'visibility' },
+  { id: 4, name: 'New Hires',          tag: 'New Hire',            status: 'Active', messages: 4, created: 'Jul 17, 2025', tagIcon: 'person_add' },
+  { id: 5, name: 'Vacation Policy',    tag: 'Custom Campaign',     status: 'Draft',  messages: 1, created: 'Jul 17, 2025' },
+  { id: 6, name: 'Holiday Greetings',  tag: 'Custom Campaign',     status: 'Draft',  messages: 4, created: 'Jul 17, 2025' },
+  { id: 7, name: 'Wellness Program',   tag: 'Custom Campaign',     status: 'Draft',  messages: 4, created: 'Jul 17, 2025' },
+  { id: 8, name: 'Medical Insurance',  tag: 'Benefit Spotlight',   status: 'Active', messages: 4, created: 'Jul 17, 2025', tagIcon: 'visibility' },
+  { id: 9, name: 'Retirement Plan',    tag: 'Custom Campaign',     status: 'Draft',  messages: 1, created: 'Jul 17, 2025' },
+  { id:10, name: 'Annual Review',      tag: 'Custom Campaign',     status: 'Draft',  messages: 4, created: 'Jul 17, 2025' },
+  { id:11, name: 'Team Building',      tag: 'Custom Campaign',     status: 'Draft',  messages: 4, created: 'Jul 17, 2025' },
+];
+
+const CAMPAIGN_MESSAGES = [
+  { id: 1, name: 'Costume announcement', channel: 'E-mail', group: 'Generation Z', trigger: 'Open enrollment', triggerSub: '7 days before · 8:00 AM ET', modified: '26 Aug, 2024', modifiedBy: 'John Doe (Bradley Brighton)' },
+  { id: 2, name: 'Costume contest',      channel: 'SMS',    group: 'Generation X', trigger: 'Open enrollment', triggerSub: '7 days before · 8:00 AM ET', modified: '26 Aug, 2024', modifiedBy: 'John Doe (Bradley Brighton)' },
+  { id: 3, name: 'Thank you contest message', channel: 'E-mail', group: 'Generation Z', trigger: 'Open enrollment', triggerSub: 'On first day · 8:00 AM ET', modified: '26 Aug, 2024', modifiedBy: 'John Doe (Bradley Brighton)' },
+  { id: 4, name: 'Thank you contest message', channel: 'E-mail', group: 'Generation Z', trigger: 'Open enrollment', triggerSub: 'On first day · 8:00 AM ET', modified: '26 Aug, 2024', modifiedBy: 'John Doe (Bradley Brighton)' },
+];
+
+const NEXT_MESSAGES = Array.from({ length: 5 }).map((_, i) => ({
+  id: i+1, name: 'Welcome to the team! email', channel: 'Email',
+  campaign: 'New Hire Campaign', group: 'New hires',
+  trigger: 'Open enrollment', triggerSub: 'On first day · 8:00 AM ET',
+  date: '26 Aug, 2024', dateSub: 'at 8:00 AM Eastern Time'
+}));
+
+// ---------- Sidebar (Navigation Rail / Drawer) ----------
+const NAV_ITEMS = [
+  { key:'dashboard',   label:'Dashboard',     icon:'home' },
+  { key:'benefits',    label:'Benefits',      icon:'grid_view' },
+  { key:'comms',       label:'Communications',icon:'mail' },
+  { key:'content',     label:'Content',       icon:'description' },
+  { key:'inbox',       label:'Smart Inbox',   icon:'inbox' },
+  { key:'analytics',   label:'Analytics',     icon:'bar_chart' },
+  { key:'settings',    label:'Settings',      icon:'settings' },
+];
+
+function Sidebar({ active='comms' }) {
+  return (
+    <Box sx={{ width: 260, bgcolor: '#FFFFFF', borderRight: '1px solid #CAC4D0',
+               display:'flex', flexDirection:'column', height:'100vh', flexShrink:0 }}>
+      <Box sx={{ p:3, display:'flex', alignItems:'center', justifyContent:'center', height: 120 }}>
+        <Box sx={{ textAlign:'center' }}>
+          <Box sx={{ fontSize: 28, fontWeight: 800, letterSpacing: 1, lineHeight: 1 }}>BB</Box>
+          <Box sx={{ fontSize: 11, fontWeight: 700, mt: 0.5, letterSpacing: 2 }}>BRADLEY</Box>
+          <Box sx={{ fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>BRIGHTON</Box>
+          <Box sx={{ fontSize: 9, color:'#666', mt: 0.5, letterSpacing: 1 }}>BROKERAGE FIRM</Box>
+        </Box>
+      </Box>
+      <List sx={{ px: 1, flex: 1 }}>
+        {NAV_ITEMS.map(item => (
+          <ListItem key={item.key} disablePadding sx={{ mb: 0.5 }}>
+            <ListItemButton
+              selected={item.key===active}
+              sx={{
+                borderRadius: 28, height: 48, pl: 2,
+                '&.Mui-selected': { bgcolor: '#EADDFF', color: '#21005D',
+                  '&:hover': { bgcolor: '#D0BCFF' } },
+              }}>
+              <ListItemIcon sx={{ minWidth: 40, color:'inherit' }}>
+                <Icon name={item.icon} />
+              </ListItemIcon>
+              <ListItemText primaryTypographyProps={{ fontWeight: item.key===active?600:500, fontSize:14 }} primary={item.label} />
+            </ListItemButton>
+          </ListItem>
+        ))}
+      </List>
+      <Box sx={{ p:2, m:2, borderRadius:3, bgcolor:'#F3EDF7', display:'flex', alignItems:'center', gap:1.5 }}>
+        <Avatar sx={{ width:36, height:36, bgcolor:'#625B71' }}>PR</Avatar>
+        <Box sx={{ flex:1, minWidth:0 }}>
+          <Typography sx={{ fontSize:13, fontWeight:600 }} noWrap>Pauline Roteta</Typography>
+          <Typography sx={{ fontSize:11, color:'text.secondary' }} noWrap>pauline@joinpasito.com</Typography>
+        </Box>
+        <IconButton size="small"><Icon name="more_horiz" sx={{fontSize:18}}/></IconButton>
+      </Box>
+    </Box>
+  );
+}
+
+// ---------- Status Chip ----------
+const StatusChip = ({ status }) => {
+  const map = {
+    Active: { bg: '#B7F397', fg: '#1F4D00' },
+    Draft:  { bg: '#E7E0EC', fg: '#49454F' },
+  };
+  const c = map[status] || map.Draft;
+  return (
+    <Chip label={status} size="small"
+      sx={{ bgcolor: c.bg, color: c.fg, fontWeight: 600, height: 22, fontSize: 12, borderRadius:'6px' }} />
+  );
+};
+
+// ---------- Campaign Card ----------
+function CampaignCard({ campaign, onOpen, onMenu, menuOpen }) {
+  return (
+    <Card sx={{ p: 2, position:'relative', cursor:'pointer',
+                '&:hover': { boxShadow:'0 2px 8px rgba(0,0,0,0.08)' } }}>
+      <CardActionArea onClick={()=>onOpen?.(campaign)} sx={{ borderRadius:'inherit', p:0 }}>
+        <Box sx={{ display:'flex', alignItems:'center', justifyContent:'space-between', mb:1 }}>
+          <StatusChip status={campaign.status} />
+        </Box>
+        <Typography sx={{ fontWeight: 600, fontSize: 16, mb: 1, color:'#1D1B20' }}>{campaign.name}</Typography>
+        <Chip
+          label={campaign.tag}
+          size="small"
+          icon={campaign.tagIcon ? <Icon name={campaign.tagIcon} sx={{ fontSize: 14 }} /> : undefined}
+          sx={{
+            bgcolor: campaign.tagIcon ? '#EADDFF' : '#E7E0EC',
+            color: campaign.tagIcon ? '#21005D' : '#49454F',
+            height: 22, fontSize: 12, borderRadius: '6px', mb: 1.5, fontWeight:500,
+            '& .MuiChip-icon': { color: 'inherit' },
+          }}
+        />
+        <Typography sx={{ fontSize: 13, color:'#49454F', mb: 0.5 }}>{campaign.messages} message(s)</Typography>
+        <Typography sx={{ fontSize: 12, color:'#79747E' }}>Created at {campaign.created}</Typography>
+      </CardActionArea>
+      <IconButton size="small" onClick={(e)=>{ e.stopPropagation(); onMenu?.(e, campaign); }}
+                  sx={{ position:'absolute', top: 8, right: 8 }}>
+        <Icon name="more_vert" sx={{ fontSize: 20 }} />
+      </IconButton>
+    </Card>
+  );
+}
+
+// ---------- New Campaign Tile ----------
+function NewCampaignTile({ onClick }) {
+  return (
+    <Card onClick={onClick}
+      sx={{ p: 2, cursor:'pointer', bgcolor:'#EADDFF', border:'1px solid #CAC4D0',
+            display:'flex', alignItems:'center', justifyContent:'center',
+            minHeight: 180, '&:hover': { bgcolor:'#D0BCFF' } }}>
+      <Box sx={{ textAlign:'center' }}>
+        <Box sx={{ width: 48, height: 48, borderRadius:'50%', bgcolor:'#FFFFFF',
+                   display:'flex', alignItems:'center', justifyContent:'center',
+                   mx:'auto', mb: 1.5, border:'1px solid #CAC4D0' }}>
+          <Icon name="add" sx={{ fontSize: 28, color:'#6750A4' }}/>
+        </Box>
+        <Typography sx={{ fontWeight: 600, fontSize: 15 }}>New Campaign</Typography>
+      </Box>
+    </Card>
+  );
+}
+
+// ---------- Top quick-action card ----------
+function QuickActionCard({ icon, title, subtitle, cta, onClick, ctaIcon='auto_awesome' }) {
+  return (
+    <Card sx={{ p: 2, flex: 1, minWidth: 0 }}>
+      <Box sx={{ width:36, height:36, borderRadius:'10px', bgcolor:'#EADDFF',
+                 display:'flex', alignItems:'center', justifyContent:'center', mb:1.5 }}>
+        <Icon name={icon} sx={{ color:'#6750A4', fontSize: 20 }}/>
+      </Box>
+      <Typography sx={{ fontWeight: 600, fontSize: 15, mb: 0.5 }}>{title}</Typography>
+      <Typography sx={{ fontSize: 13, color:'#49454F', mb: 1.5, minHeight: 36 }}>{subtitle}</Typography>
+      <Button fullWidth variant="contained" onClick={onClick}
+        startIcon={<Icon name={ctaIcon} sx={{ fontSize: 18 }}/>}
+        sx={{ height: 36, fontSize: 13 }}>
+        {cta}
+      </Button>
+    </Card>
+  );
+}
+
+// ---------- Calendar View ----------
+const SCHEDULED_EVENTS = [
+  { day: 3,  campaign: 'New Hire',           color: '#EADDFF', fg: '#21005D', title: 'Welcome to the team!', time: '8:00 AM' },
+  { day: 5,  campaign: 'Open Enrollment',    color: '#FFD8E4', fg: '#633B48', title: 'Open Enrollment announce', time: '8:00 AM' },
+  { day: 5,  campaign: 'Benefit Spotlight',  color: '#FFDEA8', fg: '#5C3F00', title: 'Vision Insurance', time: '9:30 AM' },
+  { day: 12, campaign: '4 of July',          color: '#E7E0EC', fg: '#49454F', title: 'Holiday reminder', time: '10:00 AM' },
+  { day: 14, campaign: 'New Hire',           color: '#EADDFF', fg: '#21005D', title: 'Onboarding follow-up', time: '8:00 AM' },
+  { day: 17, campaign: 'Open Enrollment',    color: '#FFD8E4', fg: '#633B48', title: 'Reminder: 7 days left', time: '8:00 AM' },
+  { day: 18, campaign: 'Benefit Spotlight',  color: '#FFDEA8', fg: '#5C3F00', title: 'Medical Insurance', time: '8:00 AM' },
+  { day: 21, campaign: 'Open Enrollment',    color: '#FFD8E4', fg: '#633B48', title: 'Last call to enroll', time: '8:00 AM' },
+  { day: 22, campaign: '4 of July',          color: '#E7E0EC', fg: '#49454F', title: 'Costume contest', time: '8:00 AM' },
+  { day: 22, campaign: '4 of July',          color: '#E7E0EC', fg: '#49454F', title: 'Costume announcement', time: '9:00 AM' },
+  { day: 26, campaign: 'New Hire',           color: '#EADDFF', fg: '#21005D', title: 'Thank you message', time: '8:00 AM' },
+  { day: 28, campaign: 'Benefit Spotlight',  color: '#FFDEA8', fg: '#5C3F00', title: 'Wellness program', time: '10:00 AM' },
+];
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function CalendarView({ onSelectEvent }) {
+  const [monthIdx, setMonthIdx] = React.useState(7); // August
+  const [year, setYear] = React.useState(2024);
+
+  // Build month grid (assumes Aug 2024 starts on Thursday)
+  const firstDayOffset = 4; // Aug 1, 2024 = Thursday → offset 4 (Sun=0)
+  const daysInMonth = 31;
+  const cells = [];
+  for (let i = 0; i < firstDayOffset; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const eventsFor = (d) => SCHEDULED_EVENTS.filter(e => e.day === d);
+
+  return (
+    <Box sx={{ border: '1px solid #CAC4D0', borderRadius: 3, overflow: 'hidden', bgcolor: '#FFFFFF' }}>
+      {/* Calendar header */}
+      <Box sx={{ display:'flex', alignItems:'center', justifyContent:'space-between', p: 2,
+                 borderBottom: '1px solid #CAC4D0', bgcolor: '#F7F2FA' }}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <IconButton size="small" onClick={()=>setMonthIdx(Math.max(0, monthIdx-1))}>
+            <Icon name="chevron_left" />
+          </IconButton>
+          <Typography sx={{ fontSize: 18, fontWeight: 600, minWidth: 200, textAlign:'center' }}>
+            {MONTHS[monthIdx]} {year}
+          </Typography>
+          <IconButton size="small" onClick={()=>setMonthIdx(Math.min(11, monthIdx+1))}>
+            <Icon name="chevron_right" />
+          </IconButton>
+        </Stack>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Button size="small" variant="outlined"
+            sx={{ borderRadius: 5, borderColor:'#CAC4D0', color:'#1D1B20', textTransform:'none' }}>
+            Today
+          </Button>
+          <ToggleButtonGroup size="small" value="month" exclusive
+            sx={{ '& .MuiToggleButton-root': { borderRadius:'20px !important', textTransform:'none', px: 2 } }}>
+            <ToggleButton value="month" sx={{ bgcolor:'#6750A4 !important', color:'#FFFFFF !important' }}>Month</ToggleButton>
+            <ToggleButton value="week">Week</ToggleButton>
+            <ToggleButton value="day">Day</ToggleButton>
+          </ToggleButtonGroup>
+        </Stack>
+      </Box>
+
+      {/* Weekday header */}
+      <Box sx={{ display:'grid', gridTemplateColumns:'repeat(7, 1fr)', borderBottom:'1px solid #CAC4D0' }}>
+        {WEEKDAYS.map(w => (
+          <Box key={w} sx={{ p: 1.5, textAlign:'center', fontWeight: 600, fontSize: 12,
+                              color:'#49454F', letterSpacing: 0.8, bgcolor: '#FEF7FF' }}>
+            {w.toUpperCase()}
+          </Box>
+        ))}
+      </Box>
+
+      {/* Calendar grid */}
+      <Box sx={{ display:'grid', gridTemplateColumns:'repeat(7, 1fr)', gridAutoRows: 'minmax(120px, auto)' }}>
+        {cells.map((d, idx) => (
+          <Box key={idx} sx={{
+            borderRight: (idx%7 !== 6) ? '1px solid #E7E0EC' : 'none',
+            borderTop: '1px solid #E7E0EC',
+            p: 1, position:'relative', bgcolor: d ? '#FFFFFF' : '#FAF6FD',
+            display: 'flex', flexDirection: 'column', gap: 0.5,
+          }}>
+            {d && (
+              <>
+                <Box sx={{
+                  display:'inline-flex', alignItems:'center', justifyContent:'center',
+                  width: 28, height: 28, borderRadius:'50%',
+                  bgcolor: d===19 ? '#6750A4' : 'transparent',
+                  color: d===19 ? '#FFFFFF' : '#1D1B20',
+                  fontSize: 13, fontWeight: 600, alignSelf:'flex-start',
+                }}>{d}</Box>
+                {eventsFor(d).slice(0,3).map((ev, i) => (
+                  <Box key={i} onClick={()=>onSelectEvent?.(ev)}
+                    sx={{
+                      bgcolor: ev.color, color: ev.fg, borderRadius: 1,
+                      px: 0.75, py: 0.25, fontSize: 11, fontWeight: 500,
+                      cursor: 'pointer', overflow:'hidden', whiteSpace:'nowrap', textOverflow:'ellipsis',
+                      '&:hover': { filter: 'brightness(0.95)' },
+                    }}>
+                    <span style={{ opacity: 0.7, marginRight: 4 }}>{ev.time}</span>
+                    {ev.title}
+                  </Box>
+                ))}
+                {eventsFor(d).length > 3 && (
+                  <Typography sx={{ fontSize: 10, color:'#6750A4', fontWeight: 500, mt: 0.5 }}>
+                    +{eventsFor(d).length - 3} more
+                  </Typography>
+                )}
+              </>
+            )}
+          </Box>
+        ))}
+      </Box>
+
+      {/* Legend */}
+      <Box sx={{ p: 2, borderTop:'1px solid #CAC4D0', display:'flex', gap: 2, flexWrap:'wrap',
+                  bgcolor:'#FEF7FF' }}>
+        <Typography sx={{ fontSize: 12, fontWeight: 600, color:'#49454F', letterSpacing: 0.8 }}>LEGEND:</Typography>
+        {[
+          { c:'#EADDFF', label:'New Hire' },
+          { c:'#FFD8E4', label:'Open Enrollment' },
+          { c:'#FFDEA8', label:'Benefit Spotlight' },
+          { c:'#E7E0EC', label:'Custom Campaign' },
+        ].map(l => (
+          <Stack key={l.label} direction="row" spacing={0.75} alignItems="center">
+            <Box sx={{ width: 12, height: 12, borderRadius: '3px', bgcolor: l.c }} />
+            <Typography sx={{ fontSize: 12 }}>{l.label}</Typography>
+          </Stack>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+// ---------- Screen: Communications Home ----------
+function CommunicationsHome({ navigate }) {
+  const [tab, setTab] = React.useState(0);
+  const [view, setView] = React.useState('list'); // 'list' or 'calendar'
+  const myCampaigns = ALL_CAMPAIGNS.slice(0, 7);
+
+  return (
+    <Box sx={{ p: 4, flex: 1, overflow:'auto' }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600 }}>Communication</Typography>
+
+      <Tabs value={tab} onChange={(_,v)=>setTab(v)} sx={{
+        mb: 3, minHeight: 40,
+        '& .MuiTab-root': { minHeight: 40, borderRadius: 20, mr: 1, px: 3,
+                            border:'1px solid transparent', bgcolor:'#E7E0EC' },
+        '& .Mui-selected': { bgcolor:'#6750A4 !important', color:'#FFFFFF !important' },
+        '& .MuiTabs-indicator': { display:'none' },
+      }}>
+        <Tab label="Communications" />
+        <Tab label="Analytics" />
+      </Tabs>
+
+      {/* Quick action cards */}
+      <Stack direction="row" spacing={2} sx={{ mb: 4 }}>
+        <QuickActionCard icon="person_add" title="New Hire (1)"
+          subtitle="Use AI to create New Hire Campaigns" cta="Create Campaign"
+          onClick={()=>navigate('list')} />
+        <QuickActionCard icon="campaign" title="Open Enrollment (3)"
+          subtitle="Use AI to create Open Enrollment Campaigns" cta="Create Campaign"
+          onClick={()=>navigate('list')} />
+        <QuickActionCard icon="lightbulb" title="Benefit Spotlight (2)"
+          subtitle="Use AI to create Benefit Spotlight Campaigns" cta="Create Campaign"
+          onClick={()=>navigate('list')} />
+        <QuickActionCard icon="settings" title="Campaign preferences"
+          subtitle="Set company voice and preferences" cta="Go to Settings"
+          ctaIcon="settings" onClick={()=>navigate('list')} />
+      </Stack>
+
+      {/* My Campaigns header */}
+      <Box sx={{ display:'flex', alignItems:'center', justifyContent:'space-between', mb: 2 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600 }}>My Campaigns (100)</Typography>
+        <Link component="button" onClick={()=>navigate('list')}
+          sx={{ fontSize: 14, fontWeight: 500, color:'#6750A4', textDecoration:'none' }}>
+          All Campaigns
+        </Link>
+      </Box>
+
+      {/* Campaign grid */}
+      <Box sx={{ display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap: 2, mb: 4 }}>
+        <NewCampaignTile onClick={()=>navigate('list')} />
+        {myCampaigns.map(c => (
+          <CampaignCard key={c.id} campaign={c}
+            onOpen={(camp)=>navigate('details', camp)}
+            onMenu={()=>{}} />
+        ))}
+      </Box>
+
+      {/* Next messages */}
+      <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Next messages</Typography>
+      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+        <TextField placeholder="Search on 'Next Messages'" size="small" fullWidth
+          InputProps={{ startAdornment:(<InputAdornment position="start"><Icon name="search" sx={{fontSize:20}}/></InputAdornment>) }} />
+        <ToggleButtonGroup size="small" exclusive value={view} onChange={(_,v)=>v && setView(v)}
+          sx={{ '& .MuiToggleButton-root': { borderRadius:'20px !important', textTransform:'none', px:2, gap: 1 } }}>
+          <ToggleButton value="list"
+            sx={{ '&.Mui-selected': { bgcolor:'#6750A4 !important', color:'#FFFFFF !important' } }}>
+            <Icon name="list" sx={{fontSize:18}}/> List
+          </ToggleButton>
+          <ToggleButton value="calendar"
+            sx={{ '&.Mui-selected': { bgcolor:'#6750A4 !important', color:'#FFFFFF !important' } }}>
+            <Icon name="calendar_today" sx={{fontSize:18}}/> Calendar
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Stack>
+
+      {view === 'list' ? (
+        <>
+          <Stack direction="row" spacing={1} sx={{ mb: 2, alignItems:'center' }}>
+            <Typography sx={{ fontSize: 12, fontWeight: 600, color:'#49454F', letterSpacing:1 }}>FILTER BY:</Typography>
+            {['All campaigns','All triggers','All channels'].map(f => (
+              <Button key={f} variant="outlined" size="small"
+                endIcon={<Icon name="expand_more" sx={{fontSize:18}}/>}
+                sx={{ borderRadius:'12px', borderColor:'#CAC4D0', color:'#1D1B20', textTransform:'none' }}>
+                {f}
+              </Button>
+            ))}
+          </Stack>
+
+          <TableContainer component={Paper} sx={{ border:'1px solid #CAC4D0', boxShadow:'none' }}>
+            <Table>
+              <TableHead>
+                <TableRow sx={{ bgcolor:'#F7F2FA' }}>
+                  {['NAME','CAMPAIGN','GROUP','TRIGGER','SEND DATE',''].map(h => (
+                    <TableCell key={h} sx={{ fontSize: 11, fontWeight: 700, color:'#49454F', letterSpacing: 0.8 }}>{h}</TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {NEXT_MESSAGES.map(m => (
+                  <TableRow key={m.id} hover sx={{ cursor:'pointer' }} onClick={()=>navigate('message', { campaign: { name: m.campaign }, message: { name: m.name, channel: m.channel, group: m.group, trigger: m.trigger, triggerSub: m.triggerSub } })}>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{m.name}</Typography>
+                      <Chip label={m.channel} size="small" sx={{ mt:0.5, height: 20, fontSize:11, bgcolor:'#E7E0EC' }} />
+                    </TableCell>
+                    <TableCell sx={{ fontSize: 14 }}>{m.campaign}</TableCell>
+                    <TableCell sx={{ fontSize: 14 }}>{m.group}</TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 14 }}>{m.trigger}</Typography>
+                      <Typography sx={{ fontSize: 12, color:'#79747E' }}>{m.triggerSub}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 14 }}>{m.date}</Typography>
+                      <Typography sx={{ fontSize: 12, color:'#79747E' }}>{m.dateSub}</Typography>
+                    </TableCell>
+                    <TableCell><IconButton size="small" onClick={(e)=>e.stopPropagation()}><Icon name="more_vert" sx={{fontSize:18}}/></IconButton></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <Box sx={{ display:'flex', justifyContent:'center', mt: 3 }}>
+            <Pagination count={10} shape="rounded" color="primary" />
+          </Box>
+        </>
+      ) : (
+        <CalendarView onSelectEvent={(ev)=>navigate('message', {
+          campaign: { name: ev.campaign },
+          message:  { name: ev.title, channel: 'E-mail', group: 'All Employees', trigger: ev.campaign, triggerSub: 'at ' + ev.time }
+        })}/>
+      )}
+    </Box>
+  );
+}
+
+// ---------- Screen: All Campaigns ----------
+function AllCampaignsScreen({ navigate }) {
+  const [menuAnchor, setMenuAnchor] = React.useState(null);
+  const [menuCampaign, setMenuCampaign] = React.useState(null);
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const [search, setSearch] = React.useState('');
+
+  const filtered = ALL_CAMPAIGNS.filter(c =>
+    c.name.toLowerCase().includes(search.toLowerCase()));
+
+  const openMenu = (e, campaign) => { setMenuAnchor(e.currentTarget); setMenuCampaign(campaign); };
+  const closeMenu = () => { setMenuAnchor(null); };
+
+  return (
+    <Box sx={{ p: 4, flex: 1, overflow:'auto' }}>
+      <Breadcrumbs separator="/" sx={{ mb: 1, fontSize: 14 }}>
+        <Link component="button" underline="hover" onClick={()=>navigate('home')}
+          sx={{ fontSize:14, color:'#6750A4', fontWeight: 500 }}>Communications</Link>
+        <Typography sx={{ fontSize: 14, color:'#49454F' }}>All Campaigns</Typography>
+      </Breadcrumbs>
+      <Typography variant="h4" sx={{ fontWeight: 600, mb: 3 }}>All Campaigns ({filtered.length})</Typography>
+
+      <TextField fullWidth placeholder="Search on 'All Custom Campaigns'" size="small"
+        value={search} onChange={(e)=>setSearch(e.target.value)}
+        sx={{ mb: 3 }}
+        InputProps={{ startAdornment:(<InputAdornment position="start"><Icon name="search" sx={{fontSize:20}}/></InputAdornment>) }} />
+
+      <Stack direction="row" spacing={1} sx={{ mb: 3, alignItems:'center' }}>
+        <Typography sx={{ fontSize: 12, fontWeight: 700, color:'#49454F', letterSpacing: 1, mr: 1 }}>FILTER BY:</Typography>
+        {['All Campaign type','All statuses','All channels'].map(f => (
+          <Button key={f} variant="outlined"
+            endIcon={<Icon name="expand_more" sx={{fontSize:18}}/>}
+            sx={{ borderRadius:'12px', borderColor:'#CAC4D0', color:'#1D1B20' }}>
+            {f}
+          </Button>
+        ))}
+      </Stack>
+
+      <Box sx={{ display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap: 2, mb: 4 }}>
+        <NewCampaignTile onClick={()=>navigate('details', ALL_CAMPAIGNS[0])} />
+        {filtered.map(c => (
+          <CampaignCard key={c.id} campaign={c}
+            onOpen={(camp)=>navigate('details', camp)}
+            onMenu={openMenu} />
+        ))}
+      </Box>
+
+      <Box sx={{ display:'flex', justifyContent:'center', mt: 3 }}>
+        <Pagination count={10} shape="rounded" color="primary" />
+      </Box>
+
+      {/* Action menu */}
+      <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}
+        PaperProps={{ sx: { borderRadius: 2, minWidth: 240, boxShadow:'0 4px 16px rgba(0,0,0,0.12)' } }}>
+        <MenuItem onClick={()=>{ closeMenu(); navigate('details', menuCampaign); }}>
+          <ListItemIcon><Icon name="edit" sx={{ fontSize: 20 }}/></ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={closeMenu}>
+          <ListItemIcon><Icon name="pause" sx={{ fontSize: 20 }}/></ListItemIcon>
+          <ListItemText>Deactivate and Move to Draft</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={()=>{ closeMenu(); setConfirmDelete(true); }} sx={{ color:'#B3261E' }}>
+          <ListItemIcon><Icon name="delete" sx={{ fontSize: 20, color:'#B3261E' }}/></ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      {/* Delete confirmation */}
+      <Dialog open={confirmDelete} onClose={()=>setConfirmDelete(false)}
+        PaperProps={{ sx: { borderRadius: 4, p: 1, minWidth: 460 } }}>
+        <DialogTitle sx={{ fontSize: 20, fontWeight: 600, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          Delete campaign
+          <IconButton onClick={()=>setConfirmDelete(false)}><Icon name="close" sx={{fontSize:20}}/></IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ color:'#49454F' }}>
+            You are about to delete this campaign. This action cannot be undone. Are you sure you want to delete it?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, gap: 1 }}>
+          <Button onClick={()=>setConfirmDelete(false)} variant="contained"
+            sx={{ bgcolor:'#E7E0EC', color:'#1D1B20', '&:hover':{ bgcolor:'#D0C8D6' } }}>Cancel</Button>
+          <Button onClick={()=>setConfirmDelete(false)} variant="contained" color="error">Delete</Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
+
+// ---------- Screen: Campaign Details ----------
+function CampaignDetailsScreen({ navigate, campaign }) {
+  const [menuAnchor, setMenuAnchor] = React.useState(null);
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const [previewOpen, setPreviewOpen] = React.useState(false);
+  const [previewMessage, setPreviewMessage] = React.useState(null);
+  const [previewTab, setPreviewTab] = React.useState('group');
+  const [moreActionsAnchor, setMoreActionsAnchor] = React.useState(null);
+  const [activeMsgId, setActiveMsgId] = React.useState(null);
+  const [selected, setSelected] = React.useState(new Set());
+
+  const camp = campaign || ALL_CAMPAIGNS[0];
+
+  const openRowMenu = (e, msgId) => { setMenuAnchor(e.currentTarget); setActiveMsgId(msgId); };
+  const closeRowMenu = () => setMenuAnchor(null);
+
+  const toggleSel = (id) => {
+    const next = new Set(selected);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setSelected(next);
+  };
+
+  const openPreview = (msg) => { setPreviewMessage(msg); setPreviewOpen(true); };
+
+  return (
+    <Box sx={{ p: 4, flex: 1, overflow:'auto', position:'relative' }}>
+      <Breadcrumbs separator="/" sx={{ mb: 1, fontSize: 14 }}>
+        <Link component="button" underline="hover" onClick={()=>navigate('home')}
+          sx={{ fontSize:14, color:'#6750A4', fontWeight: 500 }}>Communications</Link>
+        <Link component="button" underline="hover" onClick={()=>navigate('list')}
+          sx={{ fontSize:14, color:'#6750A4', fontWeight: 500 }}>All Campaigns</Link>
+        <Typography sx={{ fontSize: 14, color:'#49454F' }}>{camp.name}</Typography>
+      </Breadcrumbs>
+
+      <Box sx={{ display:'flex', alignItems:'center', justifyContent:'space-between', mb: 1 }}>
+        <Box sx={{ display:'flex', alignItems:'center', gap: 2 }}>
+          <Typography variant="h4" sx={{ fontWeight: 600 }}>{camp.name}</Typography>
+          <Button startIcon={<Icon name="edit" sx={{fontSize:18}}/>} sx={{ color:'#6750A4' }}>Edit</Button>
+        </Box>
+        <Stack direction="row" spacing={1.5}>
+          <Button variant="outlined" endIcon={<Icon name="expand_more" sx={{fontSize:18}}/>}
+            onClick={(e)=>setMoreActionsAnchor(e.currentTarget)}
+            sx={{ borderRadius: 5, borderColor:'#CAC4D0', color:'#1D1B20' }}>More actions</Button>
+          <Button variant="contained" startIcon={<Icon name="add" sx={{fontSize:18}}/>}>New Messages</Button>
+        </Stack>
+      </Box>
+
+      <Typography sx={{ color:'#49454F', mb: 2 }}>{`{{Campaign description here}}`}</Typography>
+      <Stack direction="row" spacing={1} sx={{ mb: 4 }}>
+        <StatusChip status={camp.status} />
+        <Chip label={camp.tag} size="small" sx={{ bgcolor:'#E7E0EC', height: 22, fontSize: 12, borderRadius:'6px' }} />
+      </Stack>
+
+      <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Campaign Messages ({CAMPAIGN_MESSAGES.length})</Typography>
+
+      <Stack direction="row" spacing={2} sx={{ mb: 3, alignItems:'center' }}>
+        <TextField fullWidth placeholder={`Search on '${camp.name} Campaign'`} size="small"
+          InputProps={{ startAdornment:(<InputAdornment position="start"><Icon name="search" sx={{fontSize:20}}/></InputAdornment>) }} />
+        <Typography sx={{ fontSize: 12, fontWeight: 700, color:'#49454F', letterSpacing: 1 }}>FILTER BY:</Typography>
+        {['All triggers','All channels','All status'].map(f => (
+          <Button key={f} variant="outlined" endIcon={<Icon name="expand_more" sx={{fontSize:18}}/>}
+            sx={{ borderRadius:'12px', borderColor:'#CAC4D0', color:'#1D1B20', whiteSpace:'nowrap' }}>{f}</Button>
+        ))}
+      </Stack>
+
+      <TableContainer component={Paper} sx={{ border:'1px solid #CAC4D0', boxShadow:'none' }}>
+        <Table>
+          <TableHead>
+            <TableRow sx={{ bgcolor:'#F7F2FA' }}>
+              <TableCell padding="checkbox"></TableCell>
+              {['MESSAGE NAME','GROUP','TRIGGER','LAST MODIFIED',''].map(h => (
+                <TableCell key={h} sx={{ fontSize: 11, fontWeight: 700, color:'#49454F', letterSpacing: 0.8 }}>{h}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {CAMPAIGN_MESSAGES.map(m => (
+              <TableRow key={m.id} hover sx={{ cursor: 'pointer' }}
+                onClick={()=>navigate('message', { campaign: camp, message: m })}>
+                <TableCell padding="checkbox" onClick={(e)=>e.stopPropagation()}>
+                  <Checkbox checked={selected.has(m.id)} onChange={()=>toggleSel(m.id)} />
+                </TableCell>
+                <TableCell>
+                  <Typography sx={{ fontSize: 14, fontWeight: 500, color:'#6750A4',
+                                      '&:hover': { textDecoration: 'underline' } }}>{m.name}</Typography>
+                  <Chip label={m.channel} size="small"
+                    sx={{ mt:0.5, height: 20, fontSize:11, bgcolor:'#E7E0EC' }} />
+                </TableCell>
+                <TableCell sx={{ fontSize: 14 }}>{m.group}</TableCell>
+                <TableCell>
+                  <Typography sx={{ fontSize: 14 }}>{m.trigger}</Typography>
+                  <Typography sx={{ fontSize: 12, color:'#79747E' }}>{m.triggerSub}</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography sx={{ fontSize: 14 }}>{m.modified}</Typography>
+                  <Typography sx={{ fontSize: 12, color:'#79747E' }}>{m.modifiedBy}</Typography>
+                </TableCell>
+                <TableCell onClick={(e)=>e.stopPropagation()}>
+                  <IconButton size="small" onClick={(e)=>openRowMenu(e, m.id)}>
+                    <Icon name="more_vert" sx={{fontSize:18}}/>
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Box sx={{ display:'flex', justifyContent:'center', mt: 3 }}>
+        <Pagination count={10} shape="rounded" color="primary" />
+      </Box>
+
+      {/* Row Menu (Edit / Preview / Delete) */}
+      <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeRowMenu}
+        PaperProps={{ sx: { borderRadius: 2, minWidth: 200, boxShadow:'0 4px 16px rgba(0,0,0,0.12)' } }}>
+        <MenuItem onClick={closeRowMenu}>
+          <ListItemIcon><Icon name="edit" sx={{ fontSize: 20 }}/></ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={()=>{ const m = CAMPAIGN_MESSAGES.find(x=>x.id===activeMsgId); openPreview(m); closeRowMenu(); }}>
+          <ListItemIcon><Icon name="visibility" sx={{ fontSize: 20 }}/></ListItemIcon>
+          <ListItemText>Preview</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={()=>{ closeRowMenu(); setConfirmDelete(true); }} sx={{ color:'#B3261E' }}>
+          <ListItemIcon><Icon name="delete" sx={{ fontSize: 20, color:'#B3261E' }}/></ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      {/* More Actions Menu */}
+      <Menu anchorEl={moreActionsAnchor} open={Boolean(moreActionsAnchor)} onClose={()=>setMoreActionsAnchor(null)}
+        PaperProps={{ sx: { borderRadius: 2, minWidth: 200, boxShadow:'0 4px 16px rgba(0,0,0,0.12)' } }}>
+        <MenuItem onClick={()=>setMoreActionsAnchor(null)}><ListItemIcon><Icon name="content_copy" sx={{fontSize:20}}/></ListItemIcon><ListItemText>Duplicate</ListItemText></MenuItem>
+        <MenuItem onClick={()=>setMoreActionsAnchor(null)}><ListItemIcon><Icon name="archive" sx={{fontSize:20}}/></ListItemIcon><ListItemText>Archive</ListItemText></MenuItem>
+        <MenuItem onClick={()=>{ setMoreActionsAnchor(null); setConfirmDelete(true); }} sx={{ color:'#B3261E' }}>
+          <ListItemIcon><Icon name="delete" sx={{fontSize:20, color:'#B3261E'}}/></ListItemIcon><ListItemText>Delete campaign</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      {/* Delete confirmation */}
+      <Dialog open={confirmDelete} onClose={()=>setConfirmDelete(false)}
+        PaperProps={{ sx: { borderRadius: 4, p: 1, minWidth: 460 } }}>
+        <DialogTitle sx={{ fontSize: 20, fontWeight: 600, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          Delete message
+          <IconButton onClick={()=>setConfirmDelete(false)}><Icon name="close" sx={{fontSize:20}}/></IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ color:'#49454F' }}>
+            You are about to delete this campaign message(s). This action cannot be undone. Are you sure you want to delete it?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, gap: 1 }}>
+          <Button onClick={()=>setConfirmDelete(false)} variant="contained"
+            sx={{ bgcolor:'#E7E0EC', color:'#1D1B20', '&:hover':{ bgcolor:'#D0C8D6' } }}>Cancel</Button>
+          <Button onClick={()=>setConfirmDelete(false)} variant="contained" color="error">Delete</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Preview side panel */}
+      <Drawer anchor="right" open={previewOpen} onClose={()=>setPreviewOpen(false)}
+        PaperProps={{ sx: { width: 500, p: 0 } }}>
+        <PreviewPanel
+          message={previewMessage}
+          tab={previewTab}
+          onTabChange={setPreviewTab}
+          onClose={()=>setPreviewOpen(false)}
+        />
+      </Drawer>
+    </Box>
+  );
+}
+
+// ---------- Preview Panel (Message Details / Page Preview) ----------
+function PreviewPanel({ message, tab, onTabChange, onClose }) {
+  const isGroup = tab === 'group';
+  return (
+    <Box sx={{ p: 3, display:'flex', flexDirection:'column', height:'100%' }}>
+      <Box sx={{ display:'flex', justifyContent:'space-between', alignItems:'center', mb: 3 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600 }}>Preview communication</Typography>
+        <IconButton onClick={onClose}><Icon name="close"/></IconButton>
+      </Box>
+
+      <Box sx={{ flex: 1, overflow: 'auto' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mb: 3 }}>
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>Details</Typography>
+            <Typography sx={{ color: '#6750A4', fontSize: 14, fontWeight: 500 }}>
+              {message?.name || 'Open Enrollment announce'}
+            </Typography>
+            <Typography sx={{ fontSize: 13, color: '#49454F', mt: 0.5 }}>
+              This is the first email to announce open enrollment
+            </Typography>
+            <Chip label="Open Enrollment 2025" size="small"
+              sx={{ mt: 1, bgcolor:'#EADDFF', color:'#21005D', height: 22, fontSize: 12, borderRadius:'6px' }} />
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mb: 3 }}>
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>Trigger</Typography>
+            <Typography sx={{ color:'#6750A4', fontSize: 14, fontWeight: 500 }}>{message?.trigger || 'Open Enrollment'}</Typography>
+            <Typography sx={{ fontSize: 13, color: '#79747E', mt: 0.5 }}>{message?.triggerSub || '7 days before'}</Typography>
+            <Typography sx={{ fontSize: 13, color: '#79747E' }}>at 8:00 AM Eastern Time</Typography>
+          </Box>
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>Channel</Typography>
+            <Typography sx={{ fontSize: 14 }}>{message?.channel || 'Email'}</Typography>
+          </Box>
+        </Box>
+
+        {/* Group/Content tabs */}
+        <ToggleButtonGroup exclusive value={tab} onChange={(_,v)=>v && onTabChange(v)}
+          size="small" sx={{ mb: 3,
+            '& .MuiToggleButton-root': { borderRadius:'20px !important', textTransform:'none', px: 2.5 } }}>
+          <ToggleButton value="group" sx={{ bgcolor: isGroup?'#6750A4 !important':'transparent', color: isGroup?'#FFFFFF !important':'#1D1B20' }}>Group</ToggleButton>
+          <ToggleButton value="content" sx={{ bgcolor: !isGroup?'#6750A4 !important':'transparent', color: !isGroup?'#FFFFFF !important':'#1D1B20' }}>Content</ToggleButton>
+        </ToggleButtonGroup>
+
+        {isGroup ? (
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>Name of group</Typography>
+            <Typography sx={{ color:'#6750A4', fontSize: 14, mb: 2 }}>All Employees</Typography>
+
+            <Accordion disableGutters sx={{ bgcolor:'#E7E0EC', boxShadow:'none', '&:before':{display:'none'}, mb: 2 }}>
+              <AccordionSummary expandIcon={<Icon name="expand_more"/>}>
+                <Typography sx={{ fontWeight: 500 }}>Employment filters</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography sx={{ fontSize: 13, color:'#49454F' }}>
+                  Status: Active, Inactive · Department: All
+                </Typography>
+              </AccordionDetails>
+            </Accordion>
+
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>Employment type in</Typography>
+            <Typography sx={{ fontSize: 14, mb: 2 }}>Full-time, Part-time</Typography>
+
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>Work location</Typography>
+            <Typography sx={{ fontSize: 14 }}>All states</Typography>
+          </Box>
+        ) : (
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Subject</Typography>
+            <Box sx={{ p:2, bgcolor:'#F7F2FA', borderRadius:2, mb: 2, fontSize: 14 }}>
+              Open Enrollment is here — get the most out of your benefits
+            </Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Preview</Typography>
+            <Box sx={{ p: 2.5, border:'1px solid #CAC4D0', borderRadius: 2, fontSize: 14, color:'#1D1B20', lineHeight: 1.6 }}>
+              Hi {`{first_name}`},<br/><br/>
+              We're excited to share that <strong>Open Enrollment</strong> for 2025 is now open.<br/>
+              You have until <strong>October 31st</strong> to review and update your benefits.<br/><br/>
+              — The Bradley Brighton Team
+            </Box>
+          </Box>
+        )}
+      </Box>
+
+      <Divider sx={{ my: 2 }} />
+      <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
+        <Button onClick={onClose} variant="contained"
+          sx={{ bgcolor:'#E7E0EC', color:'#1D1B20', '&:hover':{ bgcolor:'#D0C8D6' } }}>Close</Button>
+        <Button variant="contained">Edit</Button>
+      </Stack>
+    </Box>
+  );
+}
+
+// ---------- Screen: Message Detail (internal campaign message) ----------
+function MessageDetailScreen({ navigate, campaign, message }) {
+  const camp = campaign || { name: '4 of July' };
+  const msg  = message  || { name: 'Costume announcement', channel: 'E-mail', group: 'Generation Z',
+                              trigger: 'Open enrollment', triggerSub: '7 days before · 8:00 AM ET' };
+  const [tab, setTab] = React.useState(0);
+
+  return (
+    <Box sx={{ p: 4, flex: 1, overflow:'auto' }}>
+      <Breadcrumbs separator="/" sx={{ mb: 1, fontSize: 14 }}>
+        <Link component="button" underline="hover" onClick={()=>navigate('home')}
+          sx={{ fontSize:14, color:'#6750A4', fontWeight: 500 }}>Communications</Link>
+        <Link component="button" underline="hover" onClick={()=>navigate('list')}
+          sx={{ fontSize:14, color:'#6750A4', fontWeight: 500 }}>All Campaigns</Link>
+        <Link component="button" underline="hover" onClick={()=>navigate('details', camp)}
+          sx={{ fontSize:14, color:'#6750A4', fontWeight: 500 }}>{camp.name}</Link>
+        <Typography sx={{ fontSize: 14, color:'#49454F' }}>{msg.name}</Typography>
+      </Breadcrumbs>
+
+      <Box sx={{ display:'flex', alignItems:'center', justifyContent:'space-between', mb: 2 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 600 }}>{msg.name}</Typography>
+          <Stack direction="row" spacing={1} sx={{ mt: 1 }} alignItems="center">
+            <Chip label={msg.channel} size="small" sx={{ bgcolor:'#EADDFF', color:'#21005D', fontWeight: 500, height: 22, fontSize: 12, borderRadius:'6px' }} />
+            <Chip label={camp.name} size="small" variant="outlined" sx={{ borderColor:'#CAC4D0', height: 22, fontSize: 12, borderRadius:'6px' }} />
+            <Typography sx={{ fontSize: 13, color:'#79747E' }}>· Last modified Aug 26, 2024 by John Doe</Typography>
+          </Stack>
+        </Box>
+        <Stack direction="row" spacing={1.5}>
+          <Button variant="outlined" startIcon={<Icon name="visibility" sx={{fontSize:18}}/>}
+            sx={{ borderRadius: 5, borderColor:'#CAC4D0', color:'#1D1B20' }}>Preview</Button>
+          <Button variant="outlined" startIcon={<Icon name="send" sx={{fontSize:18}}/>}
+            sx={{ borderRadius: 5, borderColor:'#CAC4D0', color:'#1D1B20' }}>Send test</Button>
+          <Button variant="contained" startIcon={<Icon name="save" sx={{fontSize:18}}/>}>Save changes</Button>
+        </Stack>
+      </Box>
+
+      <Tabs value={tab} onChange={(_,v)=>setTab(v)} sx={{ mt: 3, mb: 3, borderBottom:'1px solid #CAC4D0',
+        '& .MuiTab-root': { textTransform:'none', fontWeight: 500, color:'#49454F' },
+        '& .Mui-selected':{ color:'#6750A4 !important' },
+        '& .MuiTabs-indicator':{ bgcolor:'#6750A4', height: 3, borderRadius: '3px 3px 0 0' },
+      }}>
+        <Tab label="Content" />
+        <Tab label="Audience" />
+        <Tab label="Schedule" />
+        <Tab label="Activity" />
+      </Tabs>
+
+      {tab === 0 && <MessageContentTab msg={msg} />}
+      {tab === 1 && <MessageAudienceTab />}
+      {tab === 2 && <MessageScheduleTab msg={msg} />}
+      {tab === 3 && <MessageActivityTab />}
+    </Box>
+  );
+}
+
+function MessageContentTab({ msg }) {
+  return (
+    <Box sx={{ display:'grid', gridTemplateColumns: '1fr 480px', gap: 4 }}>
+      <Box>
+        <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Message name</Typography>
+        <TextField fullWidth size="small" defaultValue={msg.name} sx={{ mb: 3 }} />
+
+        <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Subject line</Typography>
+        <TextField fullWidth size="small" defaultValue="Open Enrollment is here — get the most out of your benefits" sx={{ mb: 3 }} />
+
+        <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>From</Typography>
+        <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
+          <TextField size="small" fullWidth defaultValue="HR Team" />
+          <TextField size="small" fullWidth defaultValue="hr@bradleybrighton.com" />
+        </Stack>
+
+        <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Message body</Typography>
+        <Box sx={{ border:'1px solid #CAC4D0', borderRadius: 2, overflow:'hidden' }}>
+          <Box sx={{ display:'flex', gap: 0.5, p: 1, bgcolor:'#F7F2FA', borderBottom:'1px solid #CAC4D0' }}>
+            {['format_bold','format_italic','format_underlined','format_list_bulleted','format_list_numbered','link','image','code'].map(ic => (
+              <IconButton key={ic} size="small"><Icon name={ic} sx={{ fontSize: 18 }} /></IconButton>
+            ))}
+          </Box>
+          <TextField fullWidth multiline minRows={10} variant="standard"
+            InputProps={{ disableUnderline: true, sx: { p: 2, fontSize: 14 } }}
+            defaultValue={`Hi {first_name},\n\nWe're excited to share that Open Enrollment for 2025 is now open.\nYou have until October 31st to review and update your benefits.\n\nClick below to get started:\n\n[ Enroll now ]\n\n— The Bradley Brighton Team`} />
+        </Box>
+
+        <Stack direction="row" spacing={1} sx={{ mt: 2 }} flexWrap="wrap">
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color:'#49454F', alignSelf:'center', mr: 1 }}>Insert variable:</Typography>
+          {['{first_name}','{last_name}','{company}','{enrollment_link}','{deadline}'].map(v => (
+            <Chip key={v} label={v} size="small" clickable
+              sx={{ bgcolor:'#EADDFF', color:'#21005D', borderRadius: '6px', height: 24, fontSize: 12, mb: 0.5 }} />
+          ))}
+        </Stack>
+      </Box>
+
+      {/* Live preview */}
+      <Box>
+        <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Live preview</Typography>
+        <Card sx={{ overflow:'hidden' }}>
+          <Box sx={{ p: 2, borderBottom:'1px solid #CAC4D0', bgcolor:'#F7F2FA' }}>
+            <Typography sx={{ fontSize: 12, color:'#79747E' }}>From: HR Team &lt;hr@bradleybrighton.com&gt;</Typography>
+            <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.5 }}>Open Enrollment is here — get the most out of your benefits</Typography>
+          </Box>
+          <Box sx={{ p: 3, fontSize: 14, lineHeight: 1.7, color:'#1D1B20' }}>
+            Hi Sarah,<br/><br/>
+            We're excited to share that <strong>Open Enrollment</strong> for 2025 is now open.<br/>
+            You have until <strong>October 31st</strong> to review and update your benefits.<br/><br/>
+            <Button variant="contained" size="small" sx={{ my: 1 }}>Enroll now</Button>
+            <br/><br/>
+            — The Bradley Brighton Team
+          </Box>
+        </Card>
+      </Box>
+    </Box>
+  );
+}
+
+function MessageAudienceTab() {
+  return (
+    <Box sx={{ maxWidth: 720 }}>
+      <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Audience group</Typography>
+      <TextField select fullWidth size="small" defaultValue="all"
+        SelectProps={{ native: true }} sx={{ mb: 3 }}>
+        <option value="all">All Employees</option>
+        <option value="genz">Generation Z</option>
+        <option value="genx">Generation X</option>
+        <option value="newhires">New Hires</option>
+      </TextField>
+
+      <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Employment type</Typography>
+      <Stack direction="row" spacing={1} sx={{ mb: 3 }} flexWrap="wrap">
+        {['Full-time','Part-time','Contractor','Intern'].map(t => (
+          <Chip key={t} label={t} clickable variant={t==='Full-time'||t==='Part-time'?'filled':'outlined'}
+            sx={t==='Full-time'||t==='Part-time' ? { bgcolor:'#EADDFF', color:'#21005D', borderRadius: '8px' } : { borderRadius:'8px' }} />
+        ))}
+      </Stack>
+
+      <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Work location</Typography>
+      <TextField select fullWidth size="small" defaultValue="all" SelectProps={{ native: true }} sx={{ mb: 3 }}>
+        <option value="all">All states</option>
+        <option value="ca">California</option>
+        <option value="ny">New York</option>
+      </TextField>
+
+      <Card sx={{ p: 2.5, bgcolor:'#F3EDF7', mt: 2 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Icon name="people" sx={{ color:'#6750A4' }} />
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 15 }}>Estimated recipients: 2,847</Typography>
+            <Typography sx={{ fontSize: 13, color:'#49454F' }}>Based on current audience filters</Typography>
+          </Box>
+        </Stack>
+      </Card>
+    </Box>
+  );
+}
+
+function MessageScheduleTab({ msg }) {
+  return (
+    <Box sx={{ maxWidth: 720 }}>
+      <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Trigger</Typography>
+      <TextField select fullWidth size="small" defaultValue="enrollment"
+        SelectProps={{ native: true }} sx={{ mb: 3 }}>
+        <option value="enrollment">Open Enrollment</option>
+        <option value="hire">New Hire start date</option>
+        <option value="birthday">Employee birthday</option>
+        <option value="custom">Custom date</option>
+      </TextField>
+
+      <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
+        <Box sx={{ flex: 1 }}>
+          <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Offset</Typography>
+          <TextField size="small" fullWidth defaultValue="7" />
+        </Box>
+        <Box sx={{ flex: 1 }}>
+          <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Unit</Typography>
+          <TextField select size="small" fullWidth defaultValue="days_before" SelectProps={{ native: true }}>
+            <option value="days_before">Days before</option>
+            <option value="days_after">Days after</option>
+            <option value="on_day">On the day</option>
+          </TextField>
+        </Box>
+        <Box sx={{ flex: 1 }}>
+          <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Send at</Typography>
+          <TextField size="small" fullWidth defaultValue="8:00 AM" />
+        </Box>
+      </Stack>
+
+      <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1 }}>Timezone</Typography>
+      <TextField select fullWidth size="small" defaultValue="et" SelectProps={{ native: true }} sx={{ mb: 3 }}>
+        <option value="et">Eastern Time (ET)</option>
+        <option value="ct">Central Time (CT)</option>
+        <option value="mt">Mountain Time (MT)</option>
+        <option value="pt">Pacific Time (PT)</option>
+      </TextField>
+
+      <Card sx={{ p: 2.5, bgcolor:'#F3EDF7' }}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Icon name="schedule" sx={{ color:'#6750A4' }} />
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 15 }}>Next send: Aug 26, 2024 at 8:00 AM ET</Typography>
+            <Typography sx={{ fontSize: 13, color:'#49454F' }}>{msg.trigger} · {msg.triggerSub}</Typography>
+          </Box>
+        </Stack>
+      </Card>
+    </Box>
+  );
+}
+
+function MessageActivityTab() {
+  const activity = [
+    { icon:'send', title:'Sent to 2,847 recipients', meta:'Aug 26, 2024 · 8:00 AM ET', color:'#386A20' },
+    { icon:'mark_email_read', title:'Opened by 1,923 (67.5%)', meta:'24 hours after send', color:'#6750A4' },
+    { icon:'ads_click', title:'Clicked by 412 (14.4%)', meta:'24 hours after send', color:'#6750A4' },
+    { icon:'edit', title:'Edited by Pauline Roteta', meta:'Aug 25, 2024 · 3:42 PM', color:'#79747E' },
+    { icon:'add_circle', title:'Created by John Doe', meta:'Jul 17, 2024 · 10:15 AM', color:'#79747E' },
+  ];
+  return (
+    <Box sx={{ maxWidth: 720 }}>
+      <List sx={{ p: 0 }}>
+        {activity.map((a, i) => (
+          <Box key={i}>
+            <ListItem sx={{ px: 0 }}>
+              <ListItemIcon>
+                <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: a.color + '22',
+                            display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <Icon name={a.icon} sx={{ fontSize: 18, color: a.color }} />
+                </Box>
+              </ListItemIcon>
+              <ListItemText
+                primary={<Typography sx={{ fontSize: 14, fontWeight: 500 }}>{a.title}</Typography>}
+                secondary={<Typography sx={{ fontSize: 12, color:'#79747E' }}>{a.meta}</Typography>}
+              />
+            </ListItem>
+            {i < activity.length-1 && <Divider />}
+          </Box>
+        ))}
+      </List>
+    </Box>
+  );
+}
+
+// ---------- App Shell ----------
+function App() {
+  const [screen, setScreen] = React.useState('home');
+  const [selectedCampaign, setSelectedCampaign] = React.useState(null);
+  const [selectedMessage, setSelectedMessage] = React.useState(null);
+
+  const navigate = (s, payload) => {
+    setScreen(s);
+    if (payload) {
+      // payload may be a campaign object, or {campaign, message}
+      if (payload.campaign || payload.message) {
+        if (payload.campaign) setSelectedCampaign(payload.campaign);
+        if (payload.message)  setSelectedMessage(payload.message);
+      } else {
+        setSelectedCampaign(payload);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <ThemeProvider theme={md3Theme}>
+      <CssBaseline />
+      <Box sx={{ display:'flex', height:'100vh', bgcolor:'#F7F2FA' }}>
+        <Sidebar active="comms" />
+        <Box sx={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+          {screen === 'home'    && <CommunicationsHome navigate={navigate} />}
+          {screen === 'list'    && <AllCampaignsScreen navigate={navigate} />}
+          {screen === 'details' && <CampaignDetailsScreen navigate={navigate} campaign={selectedCampaign} />}
+          {screen === 'message' && <MessageDetailScreen navigate={navigate} campaign={selectedCampaign} message={selectedMessage} />}
+        </Box>
+      </Box>
+    </ThemeProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
